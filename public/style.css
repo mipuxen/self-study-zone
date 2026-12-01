@@ -1,5 +1,4 @@
-/* Bu fayl faqat express.static("public") bo'lsa yuklanadi */
-/* This file only loads if express.static("public") is set */
+
 
 body {
   margin: 0;

@@ -212,18 +212,41 @@
         position: relative;
       }
 
-      .car-img {
-        position: absolute;
-        right: 10px;
-        bottom: 6px;
-        width: 62%;
-        filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45));
-        transition: transform 0.3s ease;
-      }
 
-      .car-card:hover .car-img {
-        transform: translateX(8px);
-      }
+.car-img {
+  position: absolute;
+  inset: 0;              
+  width: 100%;
+  height: 100%;
+  object-fit: cover;     
+  transition: transform 0.4s ease;
+}
+
+
+.car-card:hover .car-img {
+  transform: scale(1.06);
+}
+
+
+.car-visual {
+  position: relative;
+  overflow: hidden;
+}
+
+
+.car-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent 55%);
+  z-index: 1;
+}
+
+
+.car-visual > :not(.car-img) {
+  z-index: 2;
+}
+     
 
       .car-model {
         position: relative;
