@@ -1,0 +1,20 @@
+{
+  "name": "self-study-zone",
+  "version": "1.0.0",
+  "description": "Self study zone: Bruce Luxury Rent Car, built lesson by lesson next to the Reja course project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "train": "nodemon train.js"
+  },
+  "author": "Khoshimov Shukhratbek",
+  "license": "MIT",
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Rental Application</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== Colors / Ranglar ===== */
+    :root {
+      --bg: #0b0b0d;            /* background / fon */
+      --card: #141417;          /* card / karta */
+      --line: #2a2a30;          /* border / chegara */
+      --text: #f2efe9;          /* main text / asosiy matn */
+      --muted: #8d8a85;         /* soft text / xira matn */
+      --gold: #c9a45c;          /* accent / aksent rang */
+      --gold-light: #e8cf98;
+      --error: #e2635b;
+      --success: #6fc59b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Inter", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(201,164,92,0.12), transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(201,164,92,0.08), transparent 45%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 20px;
+    }
+
+    /* ===== Main wrapper / Asosiy konteyner ===== */
+    .wrapper {
+      width: 100%;
+      max-width: 1100px;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+    }
+
+    /* ===== Left side (image) / Chap tomon (rasm) ===== */
+    .showcase {
+      position: relative;
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        linear-gradient(180deg, rgba(11,11,13,0.2) 0%, rgba(11,11,13,0.95) 100%),
+        url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1200&q=80") center / cover;
+    }
+
+    .brand {
+      font-family: "Playfair Display", serif;
+      font-size: 22px;
+      letter-spacing: 4px;
+      color: var(--gold-light);
+    }
+
+    .showcase h1 {
+      font-family: "Playfair Display", serif;
+      font-size: 44px;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .showcase h1 span { color: var(--gold); }
+
+    .showcase p {
+      color: #c9c5bd;
+      font-size: 15px;
+      line-height: 1.7;
+      max-width: 340px;
+    }
+
+    .perks {
+      list-style: none;
+      margin-top: 28px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .perks li {
+      font-size: 14px;
+      color: #d8d4cc;
+      padding-left: 22px;
+      position: relative;
+    }
+
+    /* gold line before text / matn oldidagi oltin chiziq */
+    .perks li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 12px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    /* ===== Right side (form) / O'ng tomon (forma) ===== */
+    .form-side { padding: 48px 44px; }
+
+    .form-side h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 30px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--gold);
+      margin: 28px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    /* 2 columns grid / 2 ustunli grid */
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .field { display: flex; flex-direction: column; margin-bottom: 16px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0f0f12;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 13px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    input::placeholder, textarea::placeholder { color: #55534f; }
+
+    /* focus effect / bosilganda effekt */
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,164,92,0.15);
+    }
+
+    /* calendar icon color / kalendar ikonka rangi */
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); cursor: pointer; }
+
+    textarea { resize: vertical; min-height: 90px; }
+
+    /* ===== Car cards (radio) / Mashina kartalari ===== */
+    .cars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .car input { display: none; } /* hide radio / radio'ni yashirish */
+
+    .car label {
+      display: block;
+      margin: 0;
+      padding: 16px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      background: #0f0f12;
+    }
+
+    .car label strong { display: block; color: var(--text); font-size: 14px; margin-bottom: 4px; }
+    .car label span { font-size: 12px; color: var(--muted); }
+
+    .car label:hover { border-color: #4a4538; }
+
+    /* selected card / tanlangan karta */
+    .car input:checked + label {
+      border-color: var(--gold);
+      background: rgba(201,164,92,0.08);
+      box-shadow: 0 0 0 1px var(--gold) inset;
+    }
+
+    .car input:checked + label span { color: var(--gold-light); }
+
+    /* ===== Checkbox / Belgilash ===== */
+    .agree {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 20px 0 28px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .agree input { width: 16px; height: 16px; accent-color: var(--gold); margin-top: 2px; }
+    .agree label { margin: 0; font-weight: 400; }
+
+    /* ===== Button / Tugma ===== */
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: #1a1408;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(201,164,92,0.3);
+    }
+
+    /* ===== Messages / Xabarlar ===== */
+    .alert {
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .alert.error { background: rgba(226,99,91,0.1); border: 1px solid var(--error); color: var(--error); }
+    .alert.success { background: rgba(111,197,155,0.1); border: 1px solid var(--success); color: var(--success); }
+
+    /* ===== Responsive / Moslashuvchan ===== */
+    @media (max-width: 900px) {
+      .wrapper { grid-template-columns: 1fr; }
+      .showcase { min-height: 340px; }
+      .showcase h1 { font-size: 34px; }
+    }
+
+    @media (max-width: 560px) {
+      .form-side { padding: 32px 22px; }
+      .row { grid-template-columns: 1fr; gap: 0; }
+      .cars { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+
+    <!-- Left side / Chap tomon -->
+    <aside class="showcase">
+      <div class="brand">NOIR DRIVE</div>
+      <div>
+        <h1>Drive the <span>extraordinary</span>.</h1>
+        <p>Fill in the form and our team will confirm your reservation within 24 hours.</p>
+        <ul class="perks">
+          <li>Full insurance included</li>
+          <li>Free delivery to your address</li>
+          <li>24/7 roadside support</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Right side: form / O'ng tomon: forma -->
+    <main class="form-side">
+      <h2>Rental Application</h2>
+      <p class="subtitle">All fields marked are required.</p>
+
+      <!-- Error message from server / Serverdan kelgan xato xabari -->
+      <% if (locals.error) { %>
+        <div class="alert error"><%= error %></div>
+      <% } %>
+
+      <!-- Success message from server / Serverdan kelgan muvaffaqiyat xabari -->
+      <% if (locals.success) { %>
+        <div class="alert success"><%= success %></div>
+      <% } %>
+
+      <%
+        // old values (if form fails) / eski qiymatlar (forma xato bo'lsa qaytadi)
+        const old = locals.old || {};
+      %>
+
+      <form action="/application" method="POST">
+
+        <!-- 1. Personal info / Shaxsiy ma'lumot -->
+        <div class="section-title">Personal info</div>
+
+        <div class="row">
+          <div class="field">
+            <label for="firstName">First name</label>
+            <input type="text" id="firstName" name="firstName" placeholder="Shukhratbek" value="<%= old.firstName || '' %>" required />
+          </div>
+          <div class="field">
+            <label for="lastName">Last name</label>
+            <input type="text" id="lastName" name="lastName" placeholder="Khoshimov" value="<%= old.lastName || '' %>" required />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@email.com" value="<%= old.email || '' %>" required />
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" name="phone" placeholder="010-1234-5678" value="<%= old.phone || '' %>" required />
+          </div>
+          <div class="field">
+            <label for="birthDate">Date of birth</label>
+            <input type="date" id="birthDate" name="birthDate" value="<%= old.birthDate || '' %>" required />
+          </div>
+          <div class="field">
+            <label for="license">Driver's license number</label>
+            <input type="text" id="license" name="license" placeholder="12-34-567890-12" value="<%= old.license || '' %>" required />
+          </div>
+        </div>
+
+        <!-- 2. Choose car / Mashina tanlash -->
+        <div class="section-title">Choose your car</div>
+
+        <div class="cars">
+          <div class="car">
+            <input type="radio" id="sedan" name="carType" value="sedan" <%= (old.carType || 'sedan') === 'sedan' ? 'checked' : '' %> />
+            <label for="sedan"><strong>Sedan</strong><span>from $89 / day</span></label>
+          </div>
+          <div class="car">
+            <input type="radio" id="suv" name="carType" value="suv" <%= old.carType === 'suv' ? 'checked' : '' %> />
+            <label for="suv"><strong>SUV</strong><span>from $129 / day</span></label>
+          </div>
+          <div class="car">
+            <input type="radio" id="sport" name="carType" value="sport" <%= old.carType === 'sport' ? 'checked' : '' %> />
+            <label for="sport"><strong>Sport</strong><span>from $249 / day</span></label>
+          </div>
+        </div>
+
+        <!-- 3. Rental details / Ijara tafsilotlari -->
+        <div class="section-title">Rental details</div>
+
+        <div class="row">
+          <div class="field">
+            <label for="pickupDate">Pick-up date</label>
+            <input type="date" id="pickupDate" name="pickupDate" value="<%= old.pickupDate || '' %>" required />
+          </div>
+          <div class="field">
+            <label for="returnDate">Return date</label>
+            <input type="date" id="returnDate" name="returnDate" value="<%= old.returnDate || '' %>" required />
+          </div>
+          <div class="field">
+            <label for="location">Pick-up location</label>
+            <select id="location" name="location" required>
+              <option value="" disabled <%= !old.location ? 'selected' : '' %>>Select city</option>
+              <% ['Seoul', 'Busan', 'Daegu', 'Incheon', 'Jeju'].forEach(city => { %>
+                <option value="<%= city %>" <%= old.location === city ? 'selected' : '' %>><%= city %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="driver">Driver</label>
+            <select id="driver" name="driver">
+              <option value="self" <%= old.driver !== 'chauffeur' ? 'selected' : '' %>>I will drive</option>
+              <option value="chauffeur" <%= old.driver === 'chauffeur' ? 'selected' : '' %>>With chauffeur</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="notes">Notes (optional)</label>
+            <textarea id="notes" name="notes" placeholder="Child seat, GPS, special requests..."><%= old.notes || '' %></textarea>
+          </div>
+        </div>
+
+        <!-- Agree checkbox / Rozilik -->
+        <div class="agree">
+          <input type="checkbox" id="terms" name="terms" required />
+          <label for="terms">I confirm the information is correct and agree to the rental terms.</label>
+        </div>
+
+        <button type="submit" class="btn">SUBMIT APPLICATION</button>
+      </form>
+    </main>
+
+  </div>
+
+</body>
+</html>
