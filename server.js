@@ -8,10 +8,10 @@ let bookings = [];
 let nextBookingId = 1;
 
 function maskName(fullName) {
-  const parts = fullName.split(" ");                // "Shukhratbek Khoshimov" -> ["Shukhratbek", "Khoshimov"]
-  const first = parts[0].slice(0, 2) + "***";      // "Sh***"
+  const parts = fullName.split(" "); // "Shukhratbek Khoshimov" -> ["Shukhratbek", "Khoshimov"]
+  const first = parts[0].slice(0, 2) + "***"; // "Sh***"
   const last = parts.length > 1 ? " " + parts[parts.length - 1][0] + "." : ""; // " K."
-  return first + last;                              // "Sh*** K."
+  return first + last; // "Sh*** K."
 }
 
 function maskPhone(phone) {
@@ -19,7 +19,10 @@ function maskPhone(phone) {
 }
 
 const messages = {
-  booked: { text: "Ariza qabul qilindi! Tez orada siz bilan bog`lanamiz.", ok: true },
+  booked: {
+    text: "Ariza qabul qilindi! Tez orada siz bilan bog`lanamiz.",
+    ok: true,
+  },
   deleted: { text: "Buyurtma o`chirildi.", ok: true },
   reset: { text: "Hamma buyurtmalar o`chirildi.", ok: true },
   invalid: { text: "Ma`lumotlarni to`liq va to`g`ri kiriting.", ok: false },
@@ -43,7 +46,11 @@ function renderHome(req, res, isAdmin) {
 
   const shownBookings = isAdmin
     ? bookings
-    : bookings.map((b) => ({ ...b, fullName: maskName(b.fullName), phone: maskPhone(b.phone) }));
+    : bookings.map((b) => ({
+        ...b,
+        fullName: maskName(b.fullName),
+        phone: maskPhone(b.phone),
+      }));
 
   res.render("home", {
     isAdmin: isAdmin,
@@ -67,13 +74,22 @@ app.post("/book", (req, res) => {
   const fullName = (req.body.fullName || "").trim();
   const phone = (req.body.phone || "").trim();
 
-  if (!car || !fullName || !phone || !req.body.pickupDate || !(days >= 1 && days <= 30)) {
+  if (
+    !car ||
+    !fullName ||
+    !phone ||
+    !req.body.pickupDate ||
+    !(days >= 1 && days <= 30)
+  ) {
     return res.redirect("/?msg=invalid#book");
   }
 
   const driver = req.body.driver === "on";
   const insurance = req.body.insurance === "on";
-  const perDay = car.price + (driver ? extras.driver : 0) + (insurance ? extras.insurance : 0);
+  const perDay =
+    car.price +
+    (driver ? extras.driver : 0) +
+    (insurance ? extras.insurance : 0);
 
   bookings.push({
     id: nextBookingId++,
@@ -89,30 +105,23 @@ app.post("/book", (req, res) => {
   res.redirect("/?msg=booked#bookings");
 });
 
+// Delete one booking
 app.post("/delete", (req, res) => {
   const id = Number(req.body.id);
   bookings = bookings.filter((b) => b.id !== id);
-  res.redirect("/?msg=deleted#bookings");
+  res.redirect("/admin?msg=deleted#bookings");
 });
 
+// Reset all bookings
 app.post("/reset", (req, res) => {
   bookings = [];
-  res.redirect("/?msg=reset#bookings");
+  res.redirect("/admin?msg=reset#bookings");
 });
 
+// Start server
 const server = http.createServer(app);
 const PORT = 3000;
+
 server.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
-});
-
-app.post("/delete", (req, res) => {
-  const id = Number(req.body.id);
-  bookings = bookings.filter((b) => b.id !== id);
-  res.redirect("/admin?msg=deleted#bookings");    // changed: "/" -> "/admin"
-});
-
-app.post("/reset", (req, res) => {
-  bookings = [];
-  res.redirect("/admin?msg=reset#bookings");      // changed: "/" -> "/admin"
 });
